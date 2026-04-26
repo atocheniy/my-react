@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>React forms</title>
+	
+	<style>
+		body {
+			overflow: 'hidden';
+			background-color: #eeeeff;
+		}
+		
+		.closeButton 
+		{
+			position: fixed;
+			top: 0;
+			right: 0;
+			background-color: #fff;
+			width: 25px;
+			height: 25px;
+			padding: 10;
+			border: 1;
+			cursor: pointer;
+			outline: 0;
+		}
+
+		.modalOverlay {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			position: fixed;
+			top: 0;
+			right: 0;
+			left: 0;
+			bottom: 0;
+			padding: 1rem;
+			background-color: rgba(0, 0, 0, 0.5);
+			z-index: 9999;
+			opacity: 1;
+			animation: show .5s ease;
+			overflow-x: hidden;
+			overflow-y: auto;
+		}
+
+		.modal {
+			width: 800px;
+			background-color: #fff;
+			padding: 30px;
+			border: 3px solid;
+			border-color: blue;
+		}
+		
+	</style>
+	
+</head>
+<body>
+    <div id="root"></div>
+        
+    <script crossorigin src="https://unpkg.com/react@16/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@16/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/6.25.0/babel.min.js"></script>
+        
+    <script type="text/babel">
+    
+		class SimpleModal extends React.Component {
+			constructor(props) {
+				super(props);
+
+				this.handleKeyUp = this.handleKeyUp.bind(this);
+			}
+
+			componentDidMount() {
+				window.addEventListener("keyup", this.handleKeyUp, false);
+			}
+
+			componentWillUnmount() {
+				window.removeEventListener("keyup", this.handleKeyUp, false);
+			}
+
+			handleKeyUp(e) {
+				const { onCloseRequest } = this.props;
+				const keys = {
+					27: () => {
+						e.preventDefault();
+						onCloseRequest();
+						window.removeEventListener("keyup", this.handleKeyUp, false);
+					}
+				};
+
+				if (keys[e.keyCode]) {
+					keys[e.keyCode]();
+				}
+			}
+
+			render() {
+				const { onCloseRequest, children, classes } = this.props;
+
+				return (
+					<div className="modalOverlay">
+						<div className="modal">
+							{children}
+						</div>
+
+						<button type="button" className="closeButton" onClick={onCloseRequest}> X </button>
+					</div>
+				);
+			}
+		}
+		
+		class SimpleModalLauncher extends React.Component {
+		
+			constructor(props) {
+				super(props);
+				this.state = {
+					showModal: false
+				};
+			}
+
+			onShowModal() {
+				this.setState({ showModal: !this.state.showModal });
+				console.log('onShowModal: '+this.state.showModal);
+			}
+
+			render() {
+				const { buttonLabel, children } = this.props;
+				const { showModal } = this.state;
+
+				return (
+				  <div>
+					<button type="button" onClick={() => this.onShowModal()} >
+						{buttonLabel}
+					</button>
+
+					{
+						/*if(showModal)
+						{
+							<SimpleModal onCloseRequest={() => this.onShowModal()}>
+								{children}
+							</SimpleModal>
+						}*/
+						
+						showModal && (
+							<SimpleModal onCloseRequest={() => this.onShowModal()}>
+								{children}
+							</SimpleModal>
+						)
+					}
+				  </div>
+				);
+			}
+		}
+		
+		const startElement = (
+			<SimpleModalLauncher buttonLabel="Open text modal">
+			  <div>
+				<h2>Lorem ipsum dolor sit amet</h2>
+				<p>
+					Nullam tincidunt, nisl eget vestibulum rhoncus, elit nisi faucibus
+					quam, sollicitudin posuere massa lacus cursus ligula. Quisque vel
+					turpis a quam posuere lobortis. Aenean risus nunc, pretium eu massa
+					tincidunt, dignissim tincidunt arcu. Integer et mauris vestibulum,
+					pharetra eros nec, feugiat orci.
+				</p>
+			  </div>
+			</SimpleModalLauncher>
+		);
+
+		ReactDOM.render(
+			startElement,
+			document.getElementById("root")
+		)
+	
+    </script>
+</body>
+</html>

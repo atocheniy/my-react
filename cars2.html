@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>React forms</title>
+	
+	<style>
+        body, html{
+            background: rgb(255, 255, 255);
+        }
+
+		.valid
+		{
+			background-color: #eeffee;
+			border-color: black;
+		}
+		
+		.invalid
+		{
+			background-color: #ffdddd;
+			border-color: red;
+		}
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            border: 1px solid black;
+            padding: 8px;
+            text-align: center;
+        }
+
+        button{
+            margin: 10px;
+        }
+
+        .closeButton 
+		{
+			position: fixed;
+			top: 0;
+			right: 0;
+			background-color: #fff;
+			width: 25px;
+			height: 25px;
+			padding: 10;
+			border: 1;
+			cursor: pointer;
+			outline: 0;
+		}
+
+		.modalOverlay {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			position: fixed;
+			top: 0;
+			right: 0;
+			left: 0;
+			bottom: 0;
+			padding: 1rem;
+			background-color: rgba(0, 0, 0, 0.5);
+			z-index: 9999;
+			opacity: 1;
+			animation: show .5s ease;
+			overflow-x: hidden;
+			overflow-y: auto;
+		}
+
+		.modal {
+			width:auto;
+			background-color: #fff;
+			padding: 30px;
+			border: 3px solid;
+			border-color: blue;
+		}
+	</style>
+	
+</head>
+<body>
+    <div id="root"></div>
+        
+    <script crossorigin src="https://unpkg.com/react@16/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@16/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/6.25.0/babel.min.js"></script>
+        
+    <script type="text/babel">
+    
+    	class SimpleModal extends React.Component {
+			constructor(props) {
+				super(props);
+
+				this.handleKeyUp = this.handleKeyUp.bind(this);
+			}
+
+			componentDidMount() {
+				window.addEventListener("keyup", this.handleKeyUp, false);
+			}
+
+			componentWillUnmount() {
+				window.removeEventListener("keyup", this.handleKeyUp, false);
+			}
+
+			handleKeyUp(e) {
+				const { onCloseRequest } = this.props;
+				const keys = {
+					27: () => {
+						e.preventDefault();
+						onCloseRequest();
+						window.removeEventListener("keyup", this.handleKeyUp, false);
+					}
+				};
+
+				if (keys[e.keyCode]) {
+					keys[e.keyCode]();
+				}
+			}
+
+			render() {
+				const { onCloseRequest, children, classes } = this.props;
+
+				return (
+					<div className="modalOverlay">
+						<div className="modal">
+							{children}
+						</div>
+
+						<button type="button" className="closeButton" onClick={onCloseRequest}> X </button>
+					</div>
+				);
+			}
+		}
+
+
+	class CarForm extends React.Component {
+        constructor(props) {
+            super(props);
+
+            this.state = 
+            {
+                brand: this.props.brand || "",
+                model: this.props.model || "",
+                price: this.props.price || "",
+                speed: this.props.speed || "",
+                isBrandValid: true,
+                isModelValid: true,
+                isPriceValid: true,
+                isSpeedValid: true,
+                showModal: false
+            };
+
+            isBrandValid: this.validateBrand(this.state.brand);
+            isModelValid: this.validateModel(this.state.model);
+            isPriceValid: this.validatePrice(this.state.price);
+            isSpeedValid: this.validateSpeed(this.state.speed);
+
+            this.onBrandChange = this.onBrandChange.bind(this);
+            this.onModelChange = this.onModelChange.bind(this);
+            this.onPriceChange = this.onPriceChange.bind(this);
+            this.onSpeedChange = this.onSpeedChange.bind(this);
+
+            this.onSubmitPressed = this.onSubmitPressed.bind(this);
+        }
+	  
+        validateBrand(brand){
+            return brand.length > 2;
+        }
+
+        validateModel(model){
+            return model.length > 2;
+        }
+		
+        validatePrice(price){
+            return price > 0;
+        }
+		
+		validateSpeed(speed){
+            return speed > 0;
+        }
+
+        onShowModal() {
+			this.setState({ showModal: !this.state.showModal });
+			console.log('onShowModal: '+this.state.showModal);
+		}
+	
+		
+        onBrandChange(e) {
+            this.setState({brand: e.target.value, isBrandValid: this.validateBrand(e.target.value)});
+			//console.log(this.state)
+        }
+		
+		onModelChange(e) {
+            this.setState({model: e.target.value, isModelValid: this.validateModel(e.target.value)});
+			//console.log(this.state)
+        }
+
+        onPriceChange(e) {
+            this.setState({price: e.target.value, isPriceValid: this.validatePrice(e.target.value)});
+			//console.log(this.state)
+        }
+
+        onSpeedChange(e) {
+            this.setState({speed: e.target.value, isSpeedValid: this.validateSpeed(e.target.value)});
+			//console.log(this.state)
+        }
+   
+        onSubmitPressed(e) {
+            e.preventDefault();
+            if(this.state.isBrandValid && this.state.isModelValid && this.state.isPriceValid && this.state.isSpeedValid){
+                this.props.onCarSubmit({
+                    brand: this.state.brand,
+                    model: this.state.model,
+                    price: this.state.price,
+                    speed: this.state.speed
+                });
+
+                this.setState({
+                    brand: '',
+                    model: '',
+                    price: '',
+                    speed: ''
+                });
+
+                this.setState({ showModal: false })
+            }
+			else
+				alert("There are errors in the form!!!");
+        }
+   
+        render() {
+            const { buttonLabel, children } = this.props;
+			const { showModal } = this.state;
+
+            var brandClass = this.state.isBrandValid ? "valid" : "invalid";
+			var modelClass = this.state.isModelValid ? "valid" : "invalid";
+            var priceClass = this.state.isPriceValid ? "valid" : "invalid";
+            var speedClass = this.state.isSpeedValid ? "valid" : "invalid";
+			
+            return (
+                <div>
+                    <button type="button" onClick={() => this.onShowModal()} >
+						add
+					</button>
+                    {
+                        showModal && (
+							<SimpleModal onCloseRequest={() => this.onShowModal()}>
+								<form onSubmit={this.onSubmitPressed}>
+                                    <p>
+                                        <label>Марка:</label><br/>
+                                        <input type="text" value={this.state.brand} onChange={this.onBrandChange} className={brandClass} />
+                                    </p>
+                                    <p>
+                                        <label>Модель:</label><br/>
+                                        <input type="text" value={this.state.model} onChange={this.onModelChange} className={modelClass} />
+                                    </p>
+                                    <p>
+                                        <label>Цена:</label><br/>
+                                        <input type="number" value={this.state.price} onChange={this.onPriceChange}  className={priceClass} />
+                                    </p>
+                                    <p>
+                                        <label>Скорость:</label><br/>
+                                        <input type="number" value={this.state.speed} onChange={this.onSpeedChange}  className={speedClass} />
+                                    </p>
+                                    <input type="submit" value="add"/>
+                                </form>
+							</SimpleModal>
+						)
+                    }
+                </div>
+            );
+        }
+    }
+
+    class CarCollection extends React.Component {
+        constructor(props) {
+            super(props);
+
+            this.state = {cars: [], selectedCar: null};
+            this.CarSubmit = this.CarSubmit.bind(this);
+            this.onChangeSelectedCar = this.onChangeSelectedCar.bind(this);
+            this.onDeleteCar = this.onDeleteCar.bind(this);
+            this.onEditCar = this.onEditCar.bind(this);
+        }
+
+        CarSubmit(car) {
+            this.setState(state => ({
+                cars: [...state.cars, car]
+            }));
+        }
+
+        onDeleteCar(e){
+            e.preventDefault();
+
+            if (this.state.selectedCar === null) return;
+
+            var selectedCar = this.state.selectedCar;
+            var cars = this.state.cars;
+            cars.splice(selectedCar, 1);
+            this.setState({cars: cars, selectedCar: null});
+        }
+
+        onEditCar(e) {
+            e.preventDefault();
+
+            if (this.state.selectedCar === null) return;
+            var selectedCar = this.state.selectedCar;
+            var cars = this.state.cars;
+
+            var editDialog = document.getElementById("editDialog");
+            editDialog.showModal();
+
+            // cars.splice(selectedCar, 1);
+            // this.setState({cars: cars, selectedCar: null});
+        }
+
+        onChangeSelectedCar(e) {
+            this.setState({ selectedCar: e.target.value });
+        }
+
+        render() {
+            return (
+            <div>
+                <CarForm onCarSubmit={this.CarSubmit} />
+                <table>
+                    <thead>
+                        <tr>
+                        <th>Марка</th>
+                        <th>Модель</th>
+                        <th>Цена</th>
+                        <th>Скорость</th>
+                        <th style={{ width: "20px" }}></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {this.state.cars.map((car, index) => (
+                            <tr key={index}>
+                                <td>{car.brand}</td>
+                                <td>{car.model}</td>
+                                <td>{car.price}</td>
+                                <td>{car.speed}</td>
+                                <td style={{ width: "20px" }}><input type="radio" onChange={this.onChangeSelectedCar} name="selectedCar" value={index}/></td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+                <button onClick={this.onDeleteCar}>Удалить</button>
+                <button onClick={this.onEditCar}>Редактировать</button>
+
+                <dialog id="editDialog">
+                    {this.state.selectedCar !== null && (
+                        <CarForm
+                            onCarSubmit={this.CarSubmit}
+                            brand={this.state.cars[this.state.selectedCar].brand}
+                            model={this.state.cars[this.state.selectedCar].model}
+                            price={this.state.cars[this.state.selectedCar].price}
+                            speed={this.state.cars[this.state.selectedCar].speed}
+                        />
+                    )}
+                    <input type="button" onClick={() => document.getElementById("editDialog").close()} value="Закрыть" />
+                </dialog>
+            </div>
+            );
+        }
+    }
+
+    ReactDOM.render(
+        <CarCollection />,
+        document.getElementById("root")
+    )
+	
+    </script>
+</body>
+</html>

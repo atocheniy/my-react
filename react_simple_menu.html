@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+    <meta charset="utf-8" />
+    <title>React menu</title>
+	
+	<style>
+		ul {
+		  list-style-type: none;
+		  margin: 0;
+		  padding: 0;
+		  overflow: hidden;
+		  background-color: #333333;
+		}
+
+		li {
+		  float: left;
+		}
+
+		li a {
+		  display: block;
+		  color: white;
+		  text-align: center;
+		  padding: 16px;
+		  text-decoration: none;
+		}
+
+		li a:hover {
+		  background-color: #111111;
+		}
+	</style>
+</head>
+
+<body>
+    <div id="root"></div>
+      
+    <script crossorigin src="https://unpkg.com/react@16/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@16/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/6.25.0/babel.min.js"></script>
+	
+    <script type="text/babel">
+			 
+		class Item extends React.Component {
+		
+			constructor(props) {
+				super(props);
+		   
+				// искусственная посылка указателя this в метод onClick
+				this.onClick = this.onClick.bind(this);
+			}
+		
+			onClick() {
+				// console.log(this);
+				this.props.item.click()
+			}
+		
+			render() {
+				return <li><a href="#adr" onClick={this.onClick}> {this.props.name} </a></li>
+			}
+		}
+				 
+		class Menu extends React.Component {
+			render() {
+				return(
+					<div>         
+						<h2>{this.props.title}</h2>
+						<ul>
+						{
+							this.props.items.map(function(item){
+								return <Item name={item.title} item={item} />
+							})
+						}
+						</ul>
+					</div>);
+			}
+		}
+		
+		let menuItems = [
+			{
+				title: "One",
+				click: () => {alert('First section!')}
+			},
+			{
+				title: "Two",
+				click: () => {alert('Second section!')}
+			},
+			{
+				title: "Three",
+				click: () => {alert('Third section!')}
+			},
+			{
+				title: "Four",
+				click: () => {alert('Fourth section!')}
+			},
+			{
+				title: "Five",
+				click: () => {alert('Fifth section!')}
+			},
+		];
+		 
+		ReactDOM.render(
+			<Menu title="Simple menu" items={menuItems} />,
+			document.getElementById("root")
+		)
+		  
+    </script>
+</body>
+</html>

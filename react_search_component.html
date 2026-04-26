@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+    <meta charset="utf-8" />
+    <title>Hello React</title>
+</head>
+
+<body>
+    <div id="root"></div>
+      
+    <script crossorigin src="https://unpkg.com/react@16/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@16/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/6.25.0/babel.min.js"></script>
+	
+    <script type="text/babel">
+		
+		class SearchComponent extends React.Component {
+					 
+			constructor(props){
+				super(props);
+				this.onTextChanged = this.onTextChanged.bind(this);
+			}
+					 
+			onTextChanged(e){
+				var text = e.target.value.trim();
+				this.props.filter(text);
+			}
+					 
+			render() {
+				return <input placeholder="Search" onChange={this.onTextChanged} />;
+			}
+		}
+		
+		class AddComponent extends React.Component {
+					 
+			constructor(props){
+				super(props);
+				//this.onTextChanged = this.onTextChanged.bind(this);
+			}
+					 
+			buttonPress(e){
+				var text = this.refs.addTextBox.value;
+				this.props.addCallback(text);
+			}
+					 
+			render() {
+				return 	<div>
+							<input ref="addTextBox" /> &nbsp;
+							<button onClick={(e) => this.buttonPress(e)} > Add </button>
+						</div>;
+			}
+		}
+		
+		class ListItem extends React.Component {
+			render() {
+				return <li>{this.props.name}</li>;
+			}
+		}
+		
+		class ItemsList extends React.Component {
+			constructor(props){
+				super(props);
+				this.state = { items: this.props.items};
+								  
+				this.updateList = this.updateList.bind(this);
+			}
+					 
+			updateList(list){
+				this.setState({items: list});
+			}
+              
+			render() {
+				return(
+					<div>         
+						<ul>
+							{
+								this.state.items.map(function(item){
+									return <ListItem key={item} name={item} />
+								})
+							}
+						</ul>
+					</div>);
+			}
+		}
+		
+		class Cars extends React.Component {
+			constructor(props){
+				super(props);
+				this.state = { items: this.props.data.items};
+								  
+				this.filterList = this.filterList.bind(this);
+				this.addItem = this.addItem.bind(this);
+			}
+					 
+			filterList(text){
+				var filteredList = this.props.data.items.filter(function(item){
+					return item.toLowerCase().search(text.toLowerCase())!== -1;
+				});
+				
+				this.refs.itemsList.updateList(filteredList);
+			}
+			
+			addItem(text){
+				this.props.data.items.push(text);
+				this.filterList("");
+			}
+              
+			render() {
+				return(
+					<div>         
+						<h2>{this.props.data.title}</h2>
+						<SearchComponent filter={this.filterList} />
+						<ItemsList ref="itemsList" items={this.props.data.items} />
+						<AddComponent addCallback={this.addItem} />
+					</div>);
+			}
+		}
+
+		const propsValues = {
+			title: "Cars",
+			items: [
+				"BMW M3", 
+				"BMW M5", 
+				"BMW Z8", 
+				"Mercedes S-600", 
+				"Nissan GT", 
+				"Mitsubishi EVO",
+				"Mercedes A-500", 
+				"Mercedes E-350", 
+			]
+		};
+				  
+		ReactDOM.render(
+			<Cars data={propsValues} />,
+			document.getElementById("root")
+		)
+		  
+    </script>
+</body>
+</html>

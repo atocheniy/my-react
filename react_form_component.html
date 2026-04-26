@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>React forms</title>
+</head>
+<body>
+    <div id="root"></div>
+        
+    <script crossorigin src="https://unpkg.com/react@16/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@16/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/6.25.0/babel.min.js"></script>
+        
+    <script type="text/babel">
+	
+    class UserForm extends React.Component {
+	
+		constructor(props) {
+			super(props);
+			
+			this.state = {txt1: "", rangeVal: 30};
+	   
+			this.text1OnChange = this.text1OnChange.bind(this);
+			this.rangeOnChange = this.rangeOnChange.bind(this);
+			this.onSubmit = this.onSubmit.bind(this);
+		}
+		
+		text1OnChange(e) {
+			var val = e.target.value;
+			this.setState({txt1: val, rangeVal: val});
+		}
+		
+		rangeOnChange(e) {
+			var val = e.target.value;
+			this.setState({rangeVal: val});
+		}
+   
+		onSubmit(e) {
+			e.preventDefault();
+			alert("value: " + this.state.rangeVal);
+		}
+   
+		render() {
+			return (
+				<form onSubmit={this.onSubmit}>
+					<p>
+						<label>enter value:</label><br />
+						<input type="text" value={this.state.txt1} onChange={this.text1OnChange}/> <br/> <br/>
+						
+						<label>value:</label><br />
+						<input type="text" value={this.state.rangeVal} /> <br/> <br/>
+						
+						<input type="range" id="range1" min="0" max="100" value={this.state.rangeVal} step="1" onChange={this.rangeOnChange} />
+					</p>
+					<input type="submit" value="Отправить" />
+				</form>
+        );
+      }
+    }
+	
+    ReactDOM.render(
+        <UserForm />,
+        document.getElementById("root")
+    )
+    </script>
+</body>
+</html>

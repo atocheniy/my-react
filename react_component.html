@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+    <meta charset="utf-8" />
+    <title>Hello React</title>
+</head>
+
+<body>
+    <div id="app"></div>
+	
+	<br>
+	
+	<div id="app2"></div>
+      
+    <script crossorigin src="https://unpkg.com/react@16/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@16/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/6.25.0/babel.min.js"></script>
+	
+    <script type="text/babel">
+	
+        class Car extends React.Component {
+            render() 
+			{
+				return <div>
+						<p>Brand: {this.props.brand}</p>
+						<p>Model: {this.props.model}</p>
+						<p>Speed: {this.props.speed}</p>
+						<p>Year: {this.props.year}</p>
+						<p>Price: {this.props.price}</p>
+					</div>;
+            }
+		}
+		
+		Car.defaultProps = {brand: "Mercedes", model: "E320", speed: "250", year: "1982", price: "120000"};
+		  
+		function Person(props)
+		{
+			return <div>
+					<p>First name: {props.firstName}</p>
+					<p>Last name: {props.lastName}</p>
+					<p>Age: {props.age}</p>
+					<p>Address: {props.address}</p>
+					<p>Phone number: {props.phoneNumber}</p>
+				</div>;
+		}
+		
+		Person.defaultProps = {firstName: "Ivan", lastName: "Petrov", age: "23", address: "Moskow", phoneNumber: "345-12-43"};
+		  
+		ReactDOM.render(
+			<Car brand="BMW" model="Z1" />,
+			document.getElementById("app")
+		)
+		
+		ReactDOM.render(
+			<Person firstName="Вася" lastName="Пупкин" />,
+			document.getElementById("app2")
+		)
+		  
+    </script>
+</body>
+</html>

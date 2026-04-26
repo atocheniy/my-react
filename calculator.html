@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>React forms</title>
+    <style>
+        html, body {
+            background-color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100%;
+        }
+        #root {
+            width: 400px;
+            padding: 20px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 22px;
+        }
+        input{
+            width: 95%;
+            padding: 8px;
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 22px;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+        
+    <script crossorigin src="https://unpkg.com/react@16/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@16/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/6.25.0/babel.min.js"></script>
+        
+    <script type="text/babel">
+	
+    class UserForm extends React.Component {
+	
+		constructor(props) {
+			super(props);
+			
+			this.state = {txt1: "", txt2: "", operation: "-", result: ""};
+	   
+			this.text1OnChange = this.text1OnChange.bind(this);
+            this.text2OnChange = this.text2OnChange.bind(this);
+            this.operationOnChange = this.operationOnChange.bind(this);
+			this.onSubmit = this.onSubmit.bind(this);
+		}
+   
+        text1OnChange(e) {
+            var val = e.target.value;
+            this.setState({txt1: val});
+        }
+
+        text2OnChange(e) {
+            var val = e.target.value;
+            this.setState({txt2: val});
+        }
+
+        operationOnChange(e) {
+            var val = e.target.value;   
+            this.setState({operation: val});
+        }
+
+		onSubmit(e) {
+			e.preventDefault();
+
+            var operation = this.state.operation;
+            var numbers = [this.state.txt1, this.state.txt2];
+
+            var expression = numbers.join(" " + operation + " ");
+            this.setState({result: eval(expression)});
+		}
+   
+		render() {
+			return (
+				<form onSubmit={this.onSubmit}>
+					<p>
+						<label>Введите числа:</label><br />
+						<input type="text" value={this.state.txt1} onChange={this.text1OnChange}/> <br/> <br/>
+                        <input type="text" value={this.state.txt2} onChange={this.text2OnChange}/> <br/> <br/>
+
+                        <label>Операция:</label><br />
+                        <select value={this.state.operation} onChange={this.operationOnChange}>
+                            <option value="-">-</option>
+                            <option value="+">+</option>
+                            <option value="*">*</option>
+                            <option value="/">/</option>
+                        </select> <br/> <br/>
+
+						<label>Результат:</label><br />
+						<input type="text" value={this.state.result} /> <br/> <br/>
+					</p>
+					<input type="submit" value="Отправить" />
+				</form>
+        );
+      }
+    }
+	
+    ReactDOM.render(
+        <UserForm />,
+        document.getElementById("root")
+    )
+    </script>
+</body>
+</html>

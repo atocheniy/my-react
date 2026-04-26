@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+    <meta charset="utf-8" />
+    <title>Hello React</title>
+</head>
+
+<body>
+    <div id="app"></div>
+	
+	<br>
+	
+	<div id="app2"></div>
+      
+    <script crossorigin src="https://unpkg.com/react@16/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@16/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/6.25.0/babel.min.js"></script>
+	
+    <script type="text/babel">
+	
+        class Car extends React.Component {
+            render() 
+			{
+				return <div>
+						<p>Brand: {this.props.brand}</p>
+						<p>Model: {this.props.model}</p>
+						<p>Speed: {this.props.speed}</p>
+						<p>Year: {this.props.year}</p>
+						<p>Price: {this.props.price}</p>
+						<table border="1">
+						{this.props.owners.map((object, i) => <tr><td>{i}.</td><td>{object}</td></tr>)}
+						</table>
+					</div>;
+            }
+		}
+		
+		Car.defaultProps = {brand: "Mercedes", model: "E320", speed: "250", year: "1982", price: "120000"};
+		
+		ReactDOM.render(
+			<Car brand="BMW" model="Z1" owners={['V. Pupkin', 'A. Petrov', 'M. Ivanoff']} />,
+			document.getElementById("app")
+		)
+		  
+    </script>
+</body>
+</html>

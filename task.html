@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>React button</title>
+    <style>
+        body{
+            background: rgb(32, 32, 32);
+        }
+        button{
+            width: 100px;
+            height:30px;
+            border-radius: 4px;
+            margin:50px;
+
+            position: absolute;
+            transition: all 1s ease-in-out;
+        }
+        .on{
+            background-color: #ccc;
+        }
+        .off{
+            background-color: white;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+      
+    <script crossorigin src="https://unpkg.com/react@16/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@16/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/6.25.0/babel.min.js"></script>
+	
+    <script type="text/babel">
+	
+        class MyButton extends React.Component {
+             
+			constructor(props) {
+				super(props);
+				this.state = {label: new Date().toLocaleTimeString("ru-RU"), x: 0, y: 0, background: "white", opacity: 1};
+				this.press = this.press.bind(this);
+			}   
+		   
+			press(){
+				this.setState({opacity: 0});
+                clearInterval(this.interval);
+			}
+
+            tick() {
+                var r = Math.floor(Math.random() * 256);
+                var g = Math.floor(Math.random() * 256);
+                var b = Math.floor(Math.random() * 256);    
+                var new_background = `rgb(${r}, ${g}, ${b})`;
+                
+                var new_x = Math.random() * (window.innerWidth - 100);
+                var new_y = Math.random() * (window.innerHeight - 30);
+				
+				this.setState({ label: new Date().toLocaleTimeString("ru-RU"), x: new_x, y: new_y, background: new_background});
+            }
+
+            componentDidMount() {
+                console.log("componentDidMount");
+                this.interval = setInterval(() => this.tick(), 2000);
+            }
+
+            componentWillUnmount() {
+                console.log("componentWillUnmount");
+                clearInterval(this.interval);
+            }
+		   
+			render() {
+				return <button onClick={this.press} style={{background: this.state.background, top: this.state.y, left: this.state.x, opacity: this.state.opacity}}> {this.state.label} </button>;
+			}
+		}
+         
+		ReactDOM.render(
+			<MyButton />,
+			document.getElementById("root")
+		)
+	   
+    </script>
+</body>
+</html>

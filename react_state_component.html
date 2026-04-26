@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>React button</title>
+    <style>
+        button{
+            width: 100px;
+            height:30px;
+            border-radius: 4px;
+            margin:50px;
+        }
+        .on{
+            background-color: #ccc;
+        }
+        .off{
+            background-color: white;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+      
+    <script crossorigin src="https://unpkg.com/react@16/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@16/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/6.25.0/babel.min.js"></script>
+	
+    <script type="text/babel">
+	
+        class MyButton extends React.Component {
+             
+			constructor(props) {
+				super(props);
+				
+				this.state = {class: "off", label: "Press me!", textColor: "green"};
+                 
+				this.press = this.press.bind(this);
+			}
+		   
+			press(){
+				let className = "on";
+				let textColor = "blue";
+				
+				if(this.state.class === "off")
+				{
+					className = "on";
+					textColor = "blue";
+				}
+				else
+				{
+					className = "off";
+					textColor = "red";
+				}
+               
+				this.setState({class: className, label: className, textColor: textColor});
+				
+				/*this.state.class = className;
+				this.state.label = className;
+				this.state.textColor = textColor;
+				this.forceUpdate();*/
+			}
+		   
+			render() {
+				return <button onClick={this.press} className={this.state.class} style={{color: this.state.textColor}}> {this.state.label} </button>;
+			}
+		}
+         
+		ReactDOM.render(
+			<MyButton />,
+			document.getElementById("root")
+		)
+	   
+    </script>
+</body>
+</html>
