@@ -2,7 +2,7 @@ import axios from 'axios';
 import { DCrypto } from '../services/cryptoService';
 
 export const $api = axios.create({
-    baseURL: 'https://myapi-tjb49no2.b4a.run/api',
+    baseURL: 'https://myapi-r0lwfk2o.b4a.run/api',
     headers: {
         'Content-Type': 'application/json'
     }
